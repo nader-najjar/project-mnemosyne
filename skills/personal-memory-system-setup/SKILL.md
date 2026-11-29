@@ -32,7 +32,7 @@ description: Begin personal memory setup by asking which supported AI tools' con
 ## Choose Google Drive Publishing
 
 1. Ask: “When you are using AI tools that are not local to this computer, they will not be able to access the memory we are setting up. To allow for remote AI tools to utilize memory, would you like to publish committed memory as a private `remote-personal-memory-system.zip` in your connected Google Drive account’s My Drive root?” Wait for the owner’s answer.
-2. If the user accepts, work with them to enable the AI tool's Google Drive plugin, and note down their acceptance for later.
+2. If the user accepts, confirm that Google Drive for desktop is installed and signed in to that account. If it is not, ask for approval to install it (`brew install --cask google-drive`; the installer asks for the owner's password), then have the owner sign in. Find its My Drive folder, usually `~/Library/CloudStorage/GoogleDrive-<account>/My Drive`, and note it and their acceptance for later. Remote AI tools read the published file through their Google Drive connector, so have the owner enable it in those tools.
 
 ## Save Configuration
 
@@ -50,6 +50,10 @@ description: Begin personal memory setup by asking which supported AI tools' con
 ## Install Backup
 
 1. If the owner chose backup, copy [scripts/backup.sh](scripts/backup.sh) to `<memory-folder>/operations/backup.sh` and make it executable.
+
+## Install Google Drive Publishing
+
+1. If the owner chose publishing, copy [scripts/drive-publish.sh](scripts/drive-publish.sh) to `<memory-folder>/operations/drive-publish.sh` and make it executable.
 
 ## Install Always
 
@@ -77,7 +81,7 @@ description: Begin personal memory setup by asking which supported AI tools' con
 
 ## macOS Permissions for Scheduled Scripts
 
-If scheduled backup below fails with `Operation not permitted`, ask the owner to check **System Settings → Privacy & Security → Full Disk Access** for `/bin/bash`. Explain that this grants access to scripts run through Bash; let the owner enable it if they choose, then retry the affected scheduled job and verify it.
+If scheduled backup or Google Drive publishing below fails with `Operation not permitted`, ask the owner to check **System Settings → Privacy & Security → Full Disk Access** for `/bin/bash`. Explain that this grants access to scripts run through Bash; let the owner enable it if they choose, then retry the affected scheduled job and verify it.
 
 ## Schedule Backup
 
@@ -88,19 +92,10 @@ If scheduled backup below fails with `Operation not permitted`, ask the owner to
 ## Set Up Google Drive Publishing
 
 1. If publishing was declined, skip this section.
-2. Create the ZIP described in the job prompt below. Upload it once as `remote-personal-memory-system.zip` to the connected account’s My Drive root. Set `google_drive_publishing` to `true` and commit the configuration locally.
-3. Use the desired AI tool's scheduler to create the AI cron job, following its [recipe](schedulers/):
-  - Job name: `Personal Memory System Google Drive Publishing`
-  - Prompt: below, with the placeholders filled in (`<memory-folder>`)
-  - Schedule: every hour
-  - Timezone: user timezone
-  - Suggested Model: GPT-6 Luna
-  - Suggested Reasoning Effort: High
-4. Let the user know that they can now use the memory system with any AI tool that has access to Google Drive, and all they need to do is supply it the recall prompt (they can feel free to put it in their Google Drive, install it in their other remote AI tool, give the desired chat the link to the Github repository's copy of recall, and so on).
-
-### Google Drive Publishing Job Prompt
-
-> Read `<memory-folder>/operations/shared/shared-concepts.md` for context. Create a temporary ZIP containing only `memory/` and `always.md` from the committed `main` branch of `<memory-folder>`. Using the Google Drive plugin connector, replace the file `remote-personal-memory-system.zip` in My Drive’s root. Remove the temporary ZIP when done.
+2. Fill in [scripts/drive-publish.plist](scripts/drive-publish.plist) with the job label, `<memory-folder>/operations/drive-publish.sh`, `<memory-folder>`, and `<My Drive folder>/remote-personal-memory-system.zip`; install it in `~/Library/LaunchAgents/` and load it with `launchctl`. The script zips only `memory/` and `always.md` from the committed `main` branch, so it runs without the lock and without an AI tool.
+3. Trigger the job once through the scheduler and wait for it to finish. Confirm a successful exit and that `remote-personal-memory-system.zip` in the My Drive folder has just been updated.
+4. Set `google_drive_publishing` to `true` and commit the configuration locally.
+5. Let the user know that they can now use the memory system with any AI tool that has access to Google Drive, and all they need to do is supply it the recall prompt (they can feel free to put it in their Google Drive, install it in their other remote AI tool, give the desired chat the link to the Github repository's copy of recall, and so on).
 
 ## Schedule Discovery, Memorize, and Troubleshoot
 
